@@ -1,0 +1,9 @@
+version: 1
+servers:
+  - name: broken
+    cmd: []
+    policy:
+      mode: monitor
+audit:
+  path: ./a.log
+  hash_chain: false

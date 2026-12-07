@@ -1,0 +1,11 @@
+version: 1
+servers:
+  - name: filesystem
+    cmd: ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/data"]
+    policy:
+      mode: enforce
+      allow_tools: ["read_file", "list_dir"]
+      deny_paths: ["/etc/**", "**/.env"]
+audit:
+  path: ./blivast-audit.log
+  hash_chain: true

@@ -1,0 +1,25 @@
+# Example BlivAST policy: guard a filesystem MCP server.
+# Run with:  blivast run --config examples/filesystem.yaml
+version: 1
+servers:
+  - name: filesystem
+    cmd: ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/data"]
+    policy:
+      mode: enforce            # enforce | monitor (dry-run: log would-block, still forward)
+      allow_tools:             # default-deny: only these tools may be called
+        - read_file
+        - list_dir
+      deny_paths:              # block tool-call path arguments matching any glob
+        - "/etc/**"
+        - "**/.env"
+        - "**/secrets/**"
+      injection:               # scan tool OUTPUT for prompt injection (optional)
+        enabled: true
+        threshold: 10          # sum of finding weights that trips a block
+        action: block          # block (deny response) | sanitize (strip the injection, forward cleaned)
+        # extra_signatures: ./my-signatures.yaml   # optional threat-intel feed
+audit:
+  path: ./blivast-audit.log
+  hash_chain: true
+  # webhook:                 # optional: also forward every decision to a SIEM
+  #   url: "https://siem.example.com/ingest"

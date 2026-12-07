@@ -1,0 +1,9 @@
+version: 2
+servers:
+  - name: filesystem
+    cmd: ["echo", "noop"]
+    policy:
+      mode: enforce
+audit:
+  path: ./a.log
+  hash_chain: true

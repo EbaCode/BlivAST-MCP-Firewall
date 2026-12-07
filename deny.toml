@@ -1,0 +1,33 @@
+# Supply-chain policy, enforced in CI by `cargo deny check` (see the
+# `supply-chain` job in .github/workflows/ci.yml and docs/SUPPLY_CHAIN.md).
+# Run locally with: cargo deny check
+
+[advisories]
+version = 2
+# RUSTSEC advisory database. In schema v2 known vulnerabilities are denied by
+# default; we additionally refuse yanked and workspace-level unmaintained crates.
+yanked = "deny"
+unmaintained = "workspace"
+
+[licenses]
+version = 2
+# Allow-list only: any dependency under a license not listed here fails CI.
+# CDLA-Permissive-2.0 covers the Mozilla root-certificate bundle (webpki-roots),
+# a permissive data license; it is required by the TLS stack (reqwest/ort).
+allow = ["Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Unicode-3.0", "Zlib", "CDLA-Permissive-2.0"]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+# Refuse wildcard ("*") version requirements on external crates; internal
+# path dependencies inside this workspace are exempt.
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+# Every crate must come from crates.io. An unknown registry or any git source
+# fails CI — this is the gate that stops a dependency being pulled from an
+# arbitrary, unpinned location.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

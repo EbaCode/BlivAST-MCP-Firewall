@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/blivast-core",
+    "crates/blivast-policy",
+    "crates/blivast-config",
+    "crates/blivast-audit",
+    "crates/blivast-detect",
+    "crates/blivast-detect-ml",
+    "crates/blivast-proxy",
+    "crates/blivast-cli",
+    "crates/blivast-http",
+    "crates/blivast-audit-webhook",
+    "crates/blivast-eval",
+]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+rust-version = "1.80"
+version = "0.1.0"
+description = "BlivAST — zero-trust security firewall for AI agents and the Model Context Protocol (MCP)."
+repository = "https://github.com/blivcode/blivast"
+homepage = "https://github.com/blivcode/blivast"
+keywords = ["mcp", "security", "ai-agents", "firewall", "zero-trust"]
+categories = ["command-line-utilities", "network-programming"]
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+thiserror = "1"
+anyhow = "1"
+async-trait = "0.1"
+tokio = { version = "1", features = ["full"] }
+sha2 = "0.10"
+globset = "0.4"
+clap = { version = "4", features = ["derive"] }
+futures = "0.3"

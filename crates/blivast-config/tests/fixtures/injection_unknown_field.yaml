@@ -1,0 +1,11 @@
+version: 1
+servers:
+  - name: filesystem
+    cmd: ["echo", "noop"]
+    policy:
+      mode: enforce
+      injection:
+        enabled: true
+        treshold: 12
+audit:
+  path: ./a.log

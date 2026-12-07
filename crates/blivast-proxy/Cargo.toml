@@ -1,0 +1,26 @@
+[package]
+name = "blivast-proxy"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+blivast-core = { path = "../blivast-core", version = "0.1.0" }
+blivast-policy = { path = "../blivast-policy", version = "0.1.0" }
+blivast-audit = { path = "../blivast-audit", version = "0.1.0" }
+blivast-config = { path = "../blivast-config", version = "0.1.0" }
+tokio = { workspace = true }
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "echo_server"
+path = "tests/bin/echo_server.rs"
+
+[[bin]]
+name = "crashing_server"
+path = "tests/bin/crashing_server.rs"

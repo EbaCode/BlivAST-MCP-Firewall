@@ -1,0 +1,14 @@
+version: 1
+servers:
+  - name: filesystem
+    cmd: ["echo", "noop"]
+    policy:
+      mode: enforce
+      allow_tools: ["read_file"]
+      injection:
+        enabled: true
+        threshold: 12
+        extra_signatures: ./my-sigs.yaml
+audit:
+  path: ./a.log
+  hash_chain: true

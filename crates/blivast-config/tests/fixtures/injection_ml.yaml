@@ -1,0 +1,12 @@
+version: 1
+servers:
+  - name: filesystem
+    cmd: ["echo", "noop"]
+    policy:
+      mode: enforce
+      injection:
+        ml:
+          model_path: ./models/model.onnx
+          threshold: 0.6
+audit:
+  path: ./a.log

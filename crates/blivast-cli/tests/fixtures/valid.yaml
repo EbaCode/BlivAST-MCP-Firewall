@@ -1,0 +1,11 @@
+version: 1
+servers:
+  - name: filesystem
+    cmd: ["echo", "noop"]
+    policy:
+      mode: enforce
+      allow_tools: ["read_file"]
+      deny_paths: ["/etc/**"]
+audit:
+  path: ./blivast-audit.log
+  hash_chain: true

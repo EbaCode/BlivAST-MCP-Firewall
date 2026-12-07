@@ -1,0 +1,19 @@
+# BlivAST HTTP demo config (human-readable; run_demo.py generates its own
+# temp copy with an absolute audit path). Guards a REMOTE MCP server reached
+# over Streamable HTTP: the agent connects to `listen`, BlivAST inspects every
+# message and forwards the allowed ones to `url`.
+version: 1
+servers:
+  - name: remote
+    transport: http
+    url: "http://127.0.0.1:9777/"      # upstream MCP-over-HTTP server
+    listen: "127.0.0.1:9800"           # where the agent connects
+    policy:
+      mode: enforce
+      allow_tools: ["read_ok", "read_evil"]
+      injection:
+        enabled: true
+        threshold: 10
+audit:
+  path: ./blivast-http-audit.log
+  hash_chain: true

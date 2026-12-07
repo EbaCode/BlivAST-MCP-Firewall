@@ -1,0 +1,26 @@
+# Example BlivAST policy: guard a REMOTE MCP server over Streamable HTTP,
+# with agent authentication and TLS termination at the gateway.
+# Run with:  blivast run --config examples/remote-http.yaml
+version: 1
+servers:
+  - name: remote-docs
+    transport: http
+    url: "https://mcp.vendor.example/mcp"   # upstream MCP endpoint
+    listen: "127.0.0.1:8900"                # where the agent connects
+    auth:
+      bearer_tokens:                        # agent must send Authorization: Bearer <token>
+        - "replace-with-a-strong-secret"
+    tls:                                    # terminate TLS at BlivAST (optional)
+      cert: ./tls/cert.pem
+      key: ./tls/key.pem
+    policy:
+      mode: enforce
+      allow_tools: ["search", "fetch"]
+      injection:
+        enabled: true
+        threshold: 10
+audit:
+  path: ./blivast-audit.log
+  hash_chain: true
+  # webhook:
+  #   url: "https://siem.example.com/ingest"

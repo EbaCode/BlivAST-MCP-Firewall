@@ -1,0 +1,26 @@
+[package]
+name = "blivast-eval"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Adversarial detection evaluation harness for BlivAST."
+
+[dependencies]
+blivast-detect = { path = "../blivast-detect", version = "0.1.0" }
+csv = "1"
+blivast-policy = { path = "../blivast-policy", version = "0.1.0" }
+blivast-core = { path = "../blivast-core", version = "0.1.0" }
+serde_json.workspace = true
+sha2.workspace = true
+serde = { workspace = true }
+anyhow.workspace = true
+thiserror.workspace = true
+blivast-detect-ml = { path = "../blivast-detect-ml", version = "0.1.0", features = ["ml"], optional = true }
+tokio = { workspace = true, features = ["rt", "macros", "rt-multi-thread"] }
+
+[features]
+ml = ["dep:blivast-detect-ml"]
+
+[dev-dependencies]
+tempfile = "3"

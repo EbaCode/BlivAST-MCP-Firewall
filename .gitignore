@@ -1,0 +1,24 @@
+/target
+**/*.rs.bk
+blivast-audit.log
+blivast-audit.log.head
+*.log.head
+.env
+.superpowers/
+examples/demo/data/x.txt
+.review/
+# Benchmark dataset cache (downloaded by examples/benchmark/fetch_dataset.py)
+/crates/blivast-detect/data/bench/
+# ML model artifacts (trained offline, see examples/benchmark/train/README.md)
+/crates/blivast-detect-ml/models/
+
+# Eval corpora (fetched/generated offline)
+/crates/blivast-eval/data/
+
+# Synthetic red-team raw generation cache (frozen set is committed)
+/crates/blivast-eval/pipeline/synth/raw/
+/crates/blivast-eval/pipeline/synth/*.tmp
+
+# Python bytecode caches
+__pycache__/
+*.pyc

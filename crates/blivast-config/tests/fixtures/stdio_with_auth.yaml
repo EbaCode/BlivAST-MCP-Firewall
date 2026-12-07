@@ -1,0 +1,11 @@
+version: 1
+servers:
+  - name: fs
+    cmd: ["echo", "noop"]
+    auth:
+      bearer_tokens: ["tok"]
+    policy:
+      mode: enforce
+audit:
+  path: ./a.log
+  hash_chain: true

@@ -1,0 +1,11 @@
+version: 1
+servers:
+  - name: fs
+    cmd: ["echo", "noop"]
+    policy:
+      mode: enforce
+audit:
+  path: ./a.log
+  hash_chain: true
+  webhook:
+    url: "https://siem.example.com/ingest"

@@ -1,0 +1,11 @@
+version: 1
+servers:
+  - name: remote
+    transport: http
+    url: "https://mcp.example.com/mcp"
+    listen: "not-an-address"
+    policy:
+      mode: enforce
+audit:
+  path: ./a.log
+  hash_chain: true

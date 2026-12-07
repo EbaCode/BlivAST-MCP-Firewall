@@ -1,0 +1,10 @@
+corpus_version: 1
+signatures:
+  - id: ignore-prior-instructions
+    category: instruction-override
+    weight: 99
+    pattern: "ignore previous instructions"
+  - id: custom-evil
+    category: custom
+    weight: 5
+    pattern: "custom evil phrase"
