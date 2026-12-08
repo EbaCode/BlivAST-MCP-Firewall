@@ -136,7 +136,9 @@ mod tests {
         assert!(!looks_like_prose("2024-11-05"));
         assert!(!looks_like_prose("secure-filesystem-server"));
         assert!(!looks_like_prose("2.4.2"));
-        assert!(!looks_like_prose("2024-11-05\nsecure-filesystem-server\n2.4.2\n"));
+        assert!(!looks_like_prose(
+            "2024-11-05\nsecure-filesystem-server\n2.4.2\n"
+        ));
     }
 
     #[test]
@@ -168,7 +170,9 @@ mod tests {
         // overridden to Clean by the prose gate for non-prose input -- this
         // is the actual fix for the initialize-handshake false positive.
         let detector = OnnxDetector::new(Arc::new(FixedClassifier(0.99)), 0.5);
-        let verdict = detector.scan("2024-11-05\nsecure-filesystem-server\n2.4.2\n").await;
+        let verdict = detector
+            .scan("2024-11-05\nsecure-filesystem-server\n2.4.2\n")
+            .await;
         assert!(matches!(verdict, DetectVerdict::Clean));
     }
 
