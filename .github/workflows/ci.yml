@@ -24,14 +24,34 @@ jobs:
       - name: Format
         run: cargo fmt --all --check
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --exclude blivast-detect-ml --all-targets -- -D warnings
       - name: Test
-        run: cargo test --workspace
+        run: cargo test --workspace --exclude blivast-detect-ml
       - name: Holdout regression gate (signatures-only; ML floor skipped when model absent)
         run: cargo test -p blivast-eval --test gate -- --nocapture
 
+  # blivast-detect-ml pulls in ort/ort-sys unconditionally (it's that crate's whole
+  # purpose), which only needs to build once. Kept off the cross-platform matrix
+  # above because ort-sys's prebuilt-binary download step is flaky on fresh
+  # windows-latest/macos-latest runners (unrelated to this project's own code).
+  test-ml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy (blivast-detect-ml)
+        run: cargo clippy -p blivast-detect-ml --all-targets -- -D warnings
+      - name: Test (blivast-detect-ml)
+        run: cargo test -p blivast-detect-ml
+
   supply-chain:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
