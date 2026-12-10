@@ -6,21 +6,60 @@
   <a href="https://github.com/EbaCode/blivast/actions/workflows/ci.yml"><img src="https://github.com/EbaCode/blivast/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/EbaCode/blivast/releases/latest"><img src="https://img.shields.io/github/v/release/EbaCode/blivast" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License"></a>
+  <img src="https://img.shields.io/badge/rust-%23000000.svg?logo=rust&logoColor=white" alt="Rust">
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey" alt="Platforms">
+  <img src="https://img.shields.io/badge/unsafe__code-forbidden-success" alt="No unsafe code">
 </p>
 
-# BlivAST
+<p align="center"><strong>Zero-trust security firewall for AI agents & MCP.</strong></p>
 
-**Zero-trust security firewall for AI agents & MCP.**
+<p align="center">
+  <sub>An AI agent never talks to an MCP server directly — it talks to BlivAST, which talks to the server.</sub>
+</p>
 
-BlivAST sits between an AI agent and the [Model Context Protocol](https://modelcontextprotocol.io)
-servers it uses. It launches the real MCP server as a child process, owns its
-stdio, and runs **every** JSON-RPC frame — in both directions — through a
-fail-closed interceptor chain before forwarding. The agent cannot reach the
-server except through BlivAST, which is what makes it zero-trust.
+---
 
-> Phase 1 (MVP). stdio transport, allowlist/scope/deny-path policy, and a
-> tamper-evident audit log. See `docs/superpowers/specs/` for the full design
-> and roadmap (prompt-injection detection, HTTP transport, enterprise daemon).
+### The problem
+
+An AI agent with MCP tools trusts whatever those tools return. A poisoned
+file, a compromised server, or a malicious API response can slip hidden
+instructions straight into the agent's context — and the agent obeys them,
+because nothing is checking.
+
+### What BlivAST does about it
+
+```
+┌───────────┐   stdio    ┌─────────────────────────────┐   stdio    ┌──────────────┐
+│ AI agent  │ ─────────► │   BlivAST (fail-closed)      │ ─────────► │ MCP server   │
+│ (Claude,  │            │   parse → policy → scan →    │            │ (filesystem, │
+│  etc.)    │ ◄───────── │   forward, or block + audit  │ ◄───────── │  github, …)  │
+└───────────┘            └─────────────────────────────┘            └──────────────┘
+                                       │
+                            hash-chained audit log
+                           (tamper-evident, verifiable)
+```
+
+Every JSON-RPC frame, in both directions, passes through a chain of
+interceptors before it's allowed through. Nothing bypasses it — BlivAST owns
+the child process's stdio, so there is no direct path from agent to server.
+
+| | Without BlivAST | With BlivAST |
+|---|---|---|
+| Hidden instructions in tool output | Reach the agent, get obeyed | Scanned, scored, blocked fail-closed |
+| Tool access | Whatever the server exposes | Default-deny allowlist per server |
+| Path arguments | Trusted as given | Glob deny-list, traversal-normalized |
+| Audit trail | None, or app-specific logging | Hash-chained, tamper-evident, verifiable |
+| On a parse error / crash / oversized payload | Often fails open | Always fails closed |
+
+> **Status: Phase 1 (MVP).** stdio transport, allowlist/scope/deny-path
+> policy, ML + signature prompt-injection detection, and a tamper-evident
+> audit log all ship today. See `docs/superpowers/specs/` for the full design
+> and roadmap (enterprise daemon, fleet management, SSO/mTLS).
+
+**Contents:** [Demo](#see-it-block-a-real-attack-one-command) ·
+[Red-team it](#red-team-it-yourself) · [What it does](#what-it-does) ·
+[Install](#install) · [Usage](#usage) · [Architecture](#architecture) ·
+[Development](#development)
 
 ## See it block a real attack (one command)
 
@@ -49,27 +88,15 @@ control that must still be allowed. See [`examples/redteam`](examples/redteam/).
 
 ## What it does
 
-- **Scope enforcement** — default-deny tool allowlist per server.
-- **Path guards** — block tool-call path arguments by glob (all string
-  arguments, not just `path`), with backslash/`../` traversal and case
-  normalized before matching.
-- **Prompt-injection detection** — scans tool **output** (result, error, and
-  server-initiated notifications/requests) for injection using a
-  Unicode-hardened normalizer + weighted signature/unicode/structural scanners;
-  blocks poisoned content fail-closed and names the rules that fired. Local,
-  deterministic, no data egress. Enable per server with `policy.injection`.
-- **Tamper-evident audit** — append-only, hash-chained JSONL of every decision,
-  with a sealed head anchor (`<log>.head`) so modification, reordering, tail
-  truncation, and a deleted log are all detected by `blivast audit verify`
-  (a local anchor; a remote/SIEM sink for stronger guarantees is roadmap).
-- **Remote MCP over HTTP** — reverse-proxy MCP Streamable HTTP (POST + SSE),
-  with optional **bearer-token authentication** of the agent and **TLS
-  termination** at the gateway. See [`examples/remote-http.yaml`](examples/remote-http.yaml).
-- **Remote audit** — optionally tee every decision to a SIEM/webhook endpoint
-  (`audit.webhook.url`), off the request path and fail-closed under back-pressure.
-- **Fail-closed** — any parse error, interceptor panic, invalid config, or
-  oversized payload blocks and audits rather than forwarding an un-inspected
-  message.
+| | Feature | |
+|---|---|---|
+| 🔒 | **Scope enforcement** | Default-deny tool allowlist per server. |
+| 🚫 | **Path guards** | Block tool-call path arguments by glob (all string arguments, not just `path`), with backslash/`../` traversal and case normalized before matching. |
+| 🧠 | **Prompt-injection detection** | Scans tool **output** (result, error, and server-initiated notifications/requests) with a Unicode-hardened normalizer + weighted signature/ML/structural scanners. Blocks poisoned content fail-closed and names the rules that fired. Local, deterministic, no data egress. Enable per server with `policy.injection`. |
+| 🔗 | **Tamper-evident audit** | Append-only, hash-chained JSONL of every decision, with a sealed head anchor (`<log>.head`) so modification, reordering, tail truncation, and a deleted log are all detected by `blivast audit verify`. |
+| 🌐 | **Remote MCP over HTTP** | Reverse-proxy MCP Streamable HTTP (POST + SSE), with optional **bearer-token authentication** and **TLS termination** at the gateway. See [`examples/remote-http.yaml`](examples/remote-http.yaml). |
+| 📡 | **Remote audit** | Optionally tee every decision to a SIEM/webhook endpoint (`audit.webhook.url`), off the request path and fail-closed under back-pressure. |
+| 🛑 | **Fail-closed** | Any parse error, interceptor panic, invalid config, or oversized payload blocks and audits rather than forwarding an un-inspected message. |
 
 ## Install
 
