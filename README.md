@@ -1,3 +1,13 @@
+<p align="center">
+  <img src="assets/logo.png" alt="BlivAST" width="480">
+</p>
+
+<p align="center">
+  <a href="https://github.com/EbaCode/blivast/actions/workflows/ci.yml"><img src="https://github.com/EbaCode/blivast/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/EbaCode/blivast/releases/latest"><img src="https://img.shields.io/github/v/release/EbaCode/blivast" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License"></a>
+</p>
+
 # BlivAST
 
 **Zero-trust security firewall for AI agents & MCP.**
